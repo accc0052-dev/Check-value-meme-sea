@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meme Sea Value & Trade Calculator</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Tự động thích ứng Light / Dark Mode + Tùy chỉnh)
+       ========================================================================= */
+    :root {
+      --bg-primary: #0b0f19;
+      --bg-secondary: #121827;
+      --bg-card: #161f33;
+      --bg-card-hover: #1c2842;
+      --bg-input: #0e1422;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-gem: #38bdf8;
+      --accent-gem-soft: rgba(56, 189, 248, 0.14);
+      --accent-money: #facc15;
+      --accent-money-soft: rgba(250, 204, 21, 0.14);
+      --accent-primary: #8b5cf6;
+      --accent-primary-hover: #7c3aed;
+
+      --cat-fruit: #34d399;
+      --cat-fruit-bg: rgba(52, 211, 153, 0.14);
+      --cat-accessory: #c084fc;
+      --cat-accessory-bg: rgba(192, 132, 252, 0.14);
+      --cat-item: #22d3ee;
+      --cat-item-bg: rgba(34, 211, 238, 0.14);
+      --cat-weapon: #fbbf24;
+      --cat-weapon-bg: rgba(251, 191, 36, 0.14);
+
+      --win-color: #22d3ee;
+      --win-bg: rgba(34, 211, 238, 0.12);
+      --fair-color: #facc15;
+      --fair-bg: rgba(250, 204, 21, 0.12);
+      --lose-color: #f87171;
+      --lose-bg: rgba(248, 113, 113, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --transition: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root.auto-theme {
+        --bg-primary: #f4f6fb;
+        --bg-secondary: #ffffff;
+        --bg-card: #ffffff;
+        --bg-card-hover: #f8fafc;
+        --bg-input: #f1f5f9;
+        --border-subtle: rgba(15, 23, 42, 0.1);
+        --border-strong: rgba(15, 23, 42, 0.2);
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent-gem: #0284c7;
+        --accent-gem-soft: rgba(2, 132, 199, 0.12);
+        --accent-money: #ca8a04;
+        --accent-money-soft: rgba(202, 138, 4, 0.12);
+        --cat-fruit: #059669;
+        --cat-fruit-bg: rgba(5, 150, 105, 0.12);
+        --cat-accessory: #7e22ce;
+        --cat-accessory-bg: rgba(126, 34, 206, 0.12);
+        --cat-item: #0891b2;
+        --cat-item-bg: rgba(8, 145, 178, 0.12);
+        --cat-weapon: #b45309;
+        --cat-weapon-bg: rgba(180, 83, 9, 0.12);
+        --win-color: #0284c7;
+        --win-bg: rgba(2, 132, 199, 0.12);
+        --fair-color: #ca8a04;
+        --fair-bg: rgba(202, 138, 4, 0.12);
+        --lose-color: #dc2626;
+        --lose-bg: rgba(220, 38, 38, 0.12);
+        --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    :root.light-theme {
+      --bg-primary: #f4f6fb;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-gem: #0284c7;
+      --accent-gem-soft: rgba(2, 132, 199, 0.12);
+      --accent-money: #ca8a04;
+      --accent-money-soft: rgba(202, 138, 4, 0.12);
+      --cat-fruit: #059669;
+      --cat-fruit-bg: rgba(5, 150, 105, 0.12);
+      --cat-accessory: #7e22ce;
+      --cat-accessory-bg: rgba(126, 34, 206, 0.12);
+      --cat-item: #0891b2;
+      --cat-item-bg: rgba(8, 145, 178, 0.12);
+      --cat-weapon: #b45309;
+      --cat-weapon-bg: rgba(180, 83, 9, 0.12);
+      --win-color: #0284c7;
+      --win-bg: rgba(2, 132, 199, 0.12);
+      --fair-color: #ca8a04;
+      --fair-bg: rgba(202, 138, 4, 0.12);
+      --lose-color: #dc2626;
+      --lose-bg: rgba(220, 38, 38, 0.12);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .icon-svg {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .icon-sm {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* =========================================================================
+       HEADER & NAVIGATION
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #7c3aed, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+    }
+
+    .theme-toggle-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       MAIN CONTAINER & SECTIONS
+       ========================================================================= */
+    .main-content {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 200ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Summary Strip */
+    .rate-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* =========================================================================
+       TAB 1: BẢNG GIÁ (VALUE LIST)
+       ========================================================================= */
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 260px;
+      max-width: 460px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      transition: border-color var(--transition);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: var(--text-muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .clear-search-btn.visible {
+      display: inline-flex;
+    }
+
+    .clear-search-btn:hover {
+      background: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sort-label {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .sort-select {
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .item-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), border-color var(--transition), background-color var(--transition);
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .item-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8125rem;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+
+    .cat-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-Fruit {
+      color: var(--cat-fruit);
+      background: var(--cat-fruit-bg);
+      border-color: color-mix(in srgb, var(--cat-fruit) 35%, transparent);
+    }
+
+    .badge-Accessory {
+      color: var(--cat-accessory);
+      background: var(--cat-accessory-bg);
+      border-color: color-mix(in srgb, var(--cat-accessory) 35%, transparent);
+    }
+
+    .badge-Item {
+      color: var(--cat-item);
+      background: var(--cat-item-bg);
+      border-color: color-mix(in srgb, var(--cat-item) 35%, transparent);
+    }
+
+    .badge-Weapon {
+      color: var(--cat-weapon);
+      background: var(--cat-weapon-bg);
+      border-color: color-mix(in srgb, var(--cat-weapon) 35%, transparent);
+    }
+
+    .item-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .item-values {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.875rem;
+    }
+
+    .value-row-label {
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .val-gems {
+      font-weight: 800;
+      color: var(--accent-gem);
+    }
+
+    .val-money {
+      font-weight: 800;
+      color: var(--accent-money);
+    }
+
+    .demand-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .demand-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .demand-header strong {
+      color: var(--text-primary);
+    }
+
+    .demand-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+    }
+
+    .demand-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-gem));
+    }
+
+    .item-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    .btn-add-trade {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background-color var(--transition);
+    }
+
+    .btn-add-trade:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-secondary);
+    }
+
+    .empty-state button {
+      margin-top: 14px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+
+    /* =========================================================================
+       TAB 2: MÁY TÍNH TRADE (W / F / L)
+       ========================================================================= */
+    .trade-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .trade-header-bar h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .trade-header-bar p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .trade-toolbar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger-outline {
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: var(--lose-color);
+      background: var(--lose-bg);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .btn-danger-outline:hover {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    .verdict-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      transition: border-color var(--transition), background-color var(--transition);
+    }
+
+    .verdict-card.verdict-win {
+      border-color: var(--win-color);
+      background: color-mix(in srgb, var(--win-bg) 55%, var(--bg-card));
+    }
+
+    .verdict-card.verdict-fair {
+      border-color: var(--fair-color);
+      background: color-mix(in srgb, var(--fair-bg) 55%, var(--bg-card));
+    }
+
+    .verdict-card.verdict-lose {
+      border-color: var(--lose-color);
+      background: color-mix(in srgb, var(--lose-bg) 55%, var(--bg-card));
+    }
+
+    .verdict-badge {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .verdict-win .verdict-badge { color: var(--win-color); }
+    .verdict-fair .verdict-badge { color: var(--fair-color); }
+    .verdict-lose .verdict-badge { color: var(--lose-color); }
+
+    .verdict-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .diff-chip {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .balance-meter-wrap {
+      max-width: 640px;
+      margin: 14px auto 0;
+    }
+
+    .balance-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-secondary);
+    }
+
+    .balance-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .balance-you {
+      background: var(--accent-gem);
+      transition: width var(--transition);
+    }
+
+    .balance-them {
+      background: var(--accent-primary);
+      transition: width var(--transition);
+    }
+
+    .trade-sides-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .trade-sides-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .trade-side-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .trade-side-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .trade-side-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slot-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .slots-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .trade-slot-empty {
+      min-height: 112px;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px;
+      transition: all var(--transition);
+    }
+
+    .trade-slot-empty:hover {
+      border-color: var(--accent-primary);
+      color: var(--text-primary);
+      background: var(--bg-card-hover);
+    }
+
+    .trade-slot-filled {
+      position: relative;
+      min-height: 112px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+    }
+
+    .remove-slot-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--lose-bg);
+      color: var(--lose-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: all var(--transition);
+    }
+
+    .remove-slot-btn:hover {
+      background: var(--lose-color);
+      color: #ffffff;
+    }
+
+    .slot-item-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-right: 12px;
+    }
+
+    .slot-item-gems {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-gem);
+    }
+
+    .slot-item-money {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-money);
+    }
+
+    .trade-totals-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .total-cell-label {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .total-cell-val {
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    /* =========================================================================
+       TAB 3: QUY ĐỔI & XUẤT TEXT
+       ========================================================================= */
+    .converter-layout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .panel-card p.panel-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .number-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .number-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-gem);
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-gem);
+      background: var(--accent-gem-soft);
+    }
+
+    .export-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .export-tab-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .export-tab-btn.active {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .export-textarea {
+      width: 100%;
+      min-height: 260px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    .export-textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color var(--transition);
+    }
+
+    .btn-primary-full:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    /* =========================================================================
+       MODAL CHỌN VẬT PHẨM CHO TRADE
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 150ms ease;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .modal-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .modal-close-btn:hover {
+      color: var(--text-primary);
+      background: var(--border-subtle);
+    }
+
+    .modal-filters {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--bg-card);
+    }
+
+    .modal-search {
+      flex: 1 1 200px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.875rem;
+    }
+
+    .modal-search:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .modal-cat-select {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .pick-item-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all var(--transition);
+    }
+
+    .pick-item-btn:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .pick-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pick-item-name {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .pick-item-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-gem);
+    }
+
+    .pick-item-money {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-money);
+    }
+
+    /* =========================================================================
+       TOAST NOTIFICATION
+       ========================================================================= */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 40px);
+      pointer-events: none;
+    }
+
+    .toast-msg {
+      background: var(--bg-secondary);
+      border: 1px solid var(--accent-primary);
+      color: var(--text-primary);
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 180ms ease;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       FOOTER
+       ========================================================================= */
+    .app-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-secondary);
+      padding: 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body class="auto-theme">
+  <!-- Inline SVG Sprite (Không phụ thuộc CDN ngoài) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="ico-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+    </symbol>
+    <symbol id="ico-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+    </symbol>
+    <symbol id="ico-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+    </symbol>
+    <symbol id="ico-exchange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+    </symbol>
+    <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </symbol>
+    <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+    </symbol>
+    <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="M12 5v14"/>
+    </symbol>
+    <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+    </symbol>
+    <symbol id="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </symbol>
+    <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+  </svg>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg class="icon-svg"><use href="#ico-scale"></use></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Meme Sea Value &amp; Trade Calculator</h1>
+          <p class="brand-subtitle">Bảng giá Trái • Phụ Kiện • Vật Phẩm • Vũ Khí • Tỷ lệ 1 Gem = $100</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="tab-bar" role="tablist" aria-label="Điều hướng chức năng">
+          <button type="button" class="tab-btn active" data-tab="valuelist" role="tab" aria-selected="true">
+            <svg class="icon-svg icon-sm"><use href="#ico-list"></use></svg>
+            <span>Bảng Giá</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="calculator" role="tab" aria-selected="false">
+            <svg class="icon-svg icon-sm"><use href="#ico-calc"></use></svg>
+            <span>Máy Tính Trade</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="converter" role="tab" aria-selected="false">
+            <svg class="icon-svg icon-sm"><use href="#ico-exchange"></use></svg>
+            <span>Quy Đổi &amp; Xuất Text</span>
+          </button>
+        </nav>
+
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Chuyển giao diện">
+          <svg class="icon-svg icon-sm"><use href="#ico-sun"></use></svg>
+          <span id="themeLabel">Tự động</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Tổng quan nhanh -->
+    <section class="rate-banner" aria-label="Thông tin quy đổi">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--accent-gem-soft); color: var(--accent-gem);">GEM</div>
+        <div>
+          <div class="stat-label">Tỷ Lệ Quy Đổi Chuẩn</div>
+          <div class="stat-value">1 Gem = <span style="color: var(--accent-money);">$100</span></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--accent-money-soft); color: var(--accent-money);">TOP</div>
+        <div>
+          <div class="stat-label">Giá Trị Cao Nhất</div>
+          <div class="stat-value">Meme Cube • 8,000 Gems ($800,000)</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(139, 92, 246, 0.16); color: #a78bfa;">ALL</div>
+        <div>
+          <div class="stat-label">Tổng Dữ Liệu 4 Danh Mục</div>
+          <div class="stat-value" id="totalCatalogCount">57 vật phẩm / trái</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 1: BẢNG GIÁ (VALUE LIST)
+         ===================================================================== -->
+    <section id="panel-valuelist" class="tab-panel active" role="tabpanel">
+      <div class="toolbar">
+        <div class="toolbar-top">
+          <div class="search-box">
+            <svg class="icon-svg icon-sm"><use href="#ico-search"></use></svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Tìm tên trái, phụ kiện, vật phẩm, vũ khí..."
+              autocomplete="off"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" title="Xóa từ khóa">✕</button>
+          </div>
+
+          <div class="sort-group">
+            <label for="sortSelect" class="sort-label">Sắp xếp:</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="gems-desc">Gems cao → thấp</option>
+              <option value="gems-asc">Gems thấp → cao</option>
+              <option value="demand-desc">Demand cao → thấp</option>
+              <option value="name-asc">Tên A → Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-pills" id="categoryFilterBar" role="group" aria-label="Lọc theo danh mục">
+          <button type="button" class="filter-pill active" data-cat="ALL">Tất cả (57)</button>
+          <button type="button" class="filter-pill" data-cat="Fruit">Trái (18)</button>
+          <button type="button" class="filter-pill" data-cat="Accessory">Phụ Kiện (12)</button>
+          <button type="button" class="filter-pill" data-cat="Item">Vật Phẩm (11)</button>
+          <button type="button" class="filter-pill" data-cat="Weapon">Vũ Khí (16)</button>
+        </div>
+      </div>
+
+      <div class="result-meta">
+        <span id="resultCounterText">Đang hiển thị 57 kết quả</span>
+        <span>Bấm <strong>+ Thêm vào Trade</strong> để đưa nhanh vào Máy Tính Trade</span>
+      </div>
+
+      <div id="itemsGrid" class="items-grid"></div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <p>Không tìm thấy vật phẩm hoặc trái nào khớp với bộ lọc hiện tại.</p>
+        <button type="button" id="resetFilterBtn">Đặt lại bộ lọc</button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: MÁY TÍNH TRADE (W / F / L)
+         ===================================================================== -->
+    <section id="panel-calculator" class="tab-panel" role="tabpanel">
+      <div class="trade-header-bar">
+        <div>
+          <h2>Máy Tính Giao Dịch (W / F / L)</h2>
+          <p>Mỗi bên tối đa 6 ô. Bấm vào ô trống để chọn nhanh Trái, Phụ Kiện, Vật Phẩm hoặc Vũ Khí.</p>
+        </div>
+        <div class="trade-toolbar-btns">
+          <button type="button" id="copyTradeBtn" class="btn-secondary">
+            <svg class="icon-svg icon-sm"><use href="#ico-copy"></use></svg>
+            <span>Copy Kết Quả</span>
+          </button>
+          <button type="button" id="clearAllTradeBtn" class="btn-danger-outline">
+            <svg class="icon-svg icon-sm"><use href="#ico-trash"></use></svg>
+            <span>Xóa Toàn Bộ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kết quả đánh giá W / F / L -->
+      <div id="verdictCard" class="verdict-card">
+        <div id="verdictTitle" class="verdict-badge">CHƯA CÓ VẬT PHẨM</div>
+        <p id="verdictDesc" class="verdict-desc">Thêm vật phẩm vào 2 bên để so sánh tổng Gems, Tiền ($) và Demand.</p>
+        <span id="diffChip" class="diff-chip">Chênh lệch: 0 Gems ($0)</span>
+
+        <div class="balance-meter-wrap">
+          <div class="balance-labels">
+            <span id="pctYouLabel">Bạn Đưa: 50%</span>
+            <span id="pctThemLabel">Bạn Nhận: 50%</span>
+          </div>
+          <div class="balance-track">
+            <div id="meterYou" class="balance-you" style="width: 50%;"></div>
+            <div id="meterThem" class="balance-them" style="width: 50%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Bên Trade -->
+      <div class="trade-sides-grid">
+        <!-- Bên Bạn Đưa -->
+        <div class="trade-side-box">
+          <div class="trade-side-header">
+            <div class="trade-side-title">
+              <span style="color: var(--accent-gem);">●</span>
+              <span>Bạn Đưa (Your Offer)</span>
+            </div>
+            <span id="youSlotCount" class="slot-counter">0 / 6</span>
+          </div>
+
+          <div id="youSlotsGrid" class="slots-grid"></div>
+
+          <div class="trade-totals-box">
+            <div>
+              <div class="total-cell-label">Tổng Gems</div>
+              <div id="youTotalGems" class="total-cell-val val-gems">0 Gems</div>
+            </div>
+            <div>
+              <div class="total-cell-label">Tổng Tiền ($)</div>
+              <div id="youTotalMoney" class="total-cell-val val-money">$0</div>
+            </div>
+            <div>
+              <div class="total-cell-label">TB Demand</div>
+              <div id="youAvgDemand" class="total-cell-val">0.0 / 10</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bên Bạn Nhận -->
+        <div class="trade-side-box">
+          <div class="trade-side-header">
+            <div class="trade-side-title">
+              <span style="color: var(--accent-primary);">●</span>
+              <span>Bạn Nhận (Their Offer)</span>
+            </div>
+            <span id="themSlotCount" class="slot-counter">0 / 6</span>
+          </div>
+
+          <div id="themSlotsGrid" class="slots-grid"></div>
+
+          <div class="trade-totals-box">
+            <div>
+              <div class="total-cell-label">Tổng Gems</div>
+              <div id="themTotalGems" class="total-cell-val val-gems">0 Gems</div>
+            </div>
+            <div>
+              <div class="total-cell-label">Tổng Tiền ($)</div>
+              <div id="themTotalMoney" class="total-cell-val val-money">$0</div>
+            </div>
+            <div>
+              <div class="total-cell-label">TB Demand</div>
+              <div id="themAvgDemand" class="total-cell-val">0.0 / 10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: QUY ĐỔI & XUẤT TEXT
+         ===================================================================== -->
+    <section id="panel-converter" class="tab-panel" role="tabpanel">
+      <div class="converter-layout">
+        <!-- Máy tính Gems <-> Tiền ($) -->
+        <div class="panel-card">
+          <h3>Quy Đổi Gems ↔ Tiền ($)</h3>
+          <p class="panel-desc">Tỷ lệ chuẩn cộng đồng: <strong>1 Gem = $100</strong> (1,000 Gems = $100,000).</p>
+
+          <div class="field-group">
+            <label for="convGemsInput" class="field-label">Số lượng Gems</label>
+            <input type="number" id="convGemsInput" class="number-input" min="0" step="any" value="1000" />
+            <div class="preset-row">
+              <button type="button" class="preset-btn" data-gems="50">50 Gems</button>
+              <button type="button" class="preset-btn" data-gems="400">400 Gems</button>
+              <button type="button" class="preset-btn" data-gems="1000">1,000 Gems</button>
+              <button type="button" class="preset-btn" data-gems="2500">2,500 Gems</button>
+              <button type="button" class="preset-btn" data-gems="8000">8,000 Gems</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="convMoneyInput" class="field-label">Số tiền quy đổi ($)</label>
+            <input type="number" id="convMoneyInput" class="number-input" min="0" step="any" value="100000" />
+          </div>
+
+          <button type="button" id="copyConvertedBtn" class="btn-secondary" style="width: 100%; padding: 10px;">
+            <svg class="icon-svg icon-sm"><use href="#ico-copy"></use></svg>
+            <span>Copy Kết Quả Quy Đổi</span>
+          </button>
+        </div>
+
+        <!-- Xuất Text Copy Nhanh -->
+        <div class="panel-card">
+          <h3>Xuất Text Bảng Giá Nhanh</h3>
+          <p class="panel-desc">Chọn từng danh mục hoặc toàn bộ để copy dán vào Discord, Zalo, ghi chú...</p>
+
+          <div class="export-tabs" id="exportCategoryTabs">
+            <button type="button" class="export-tab-btn active" data-export="ALL">Toàn bộ (4 nhóm)</button>
+            <button type="button" class="export-tab-btn" data-export="Fruit">Trái</button>
+            <button type="button" class="export-tab-btn" data-export="Accessory">Phụ Kiện</button>
+            <button type="button" class="export-tab-btn" data-export="Item">Vật Phẩm</button>
+            <button type="button" class="export-tab-btn" data-export="Weapon">Vũ Khí</button>
+          </div>
+
+          <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+
+          <button type="button" id="copyExportBtn" class="btn-primary-full">
+            <svg class="icon-svg icon-sm"><use href="#ico-copy"></use></svg>
+            <span>Copy Text Bảng Giá</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Chọn Vật Phẩm Cho Trade -->
+  <div id="pickerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pickerModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="pickerModalTitle">Chọn vật phẩm thêm vào Trade</h3>
+        <button type="button" id="closeModalBtn" class="modal-close-btn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-filters">
+        <input type="search" id="modalSearchInput" class="modal-search" placeholder="Tìm nhanh tên..." autocomplete="off" />
+        <select id="modalCatSelect" class="modal-cat-select">
+          <option value="ALL">Tất cả danh mục</option>
+          <option value="Fruit">Trái</option>
+          <option value="Accessory">Phụ Kiện</option>
+          <option value="Item">Vật Phẩm</option>
+          <option value="Weapon">Vũ Khí</option>
+        </select>
+      </div>
+      <div id="modalItemsList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    Meme Sea Value &amp; Trade Calculator • Tỷ lệ quy đổi chuẩn: <strong>1 Gem = $100</strong> • Hoạt động ngoại tuyến trên 1 file HTML duy nhất.
+  </footer>
+
+  <script>
+    /* =======================================================================
+       1. DỮ LIỆU CHÍNH THỨC 4 DANH MỤC (1 GEM = $100)
+       ======================================================================= */
+    const RATE_GEM_TO_MONEY = 100;
+    const MAX_TRADE_SLOTS = 6;
+
+    const CATEGORY_META = {
+      Fruit: { label: 'Trái', textColor: 'var(--cat-fruit)', bgColor: 'var(--cat-fruit-bg)' },
+      Accessory: { label: 'Phụ Kiện', textColor: 'var(--cat-accessory)', bgColor: 'var(--cat-accessory-bg)' },
+      Item: { label: 'Vật Phẩm', textColor: 'var(--cat-item)', bgColor: 'var(--cat-item-bg)' },
+      Weapon: { label: 'Vũ Khí', textColor: 'var(--cat-weapon)', bgColor: 'var(--cat-weapon-bg)' }
+    };
+
+    const CATALOG_ITEMS = [
+      // --- Trái (Fruits) - 18 ---
+      { id: 'fruit-dark', name: 'Dark', category: 'Fruit', demand: 7, gems: 1000, money: 100000 },
+      { id: 'fruit-dog', name: 'Dog', category: 'Fruit', demand: 7, gems: 900, money: 90000 },
+      { id: 'fruit-dough', name: 'Dough', category: 'Fruit', demand: 7, gems: 900, money: 90000 },
+      { id: 'fruit-floppa', name: 'Floppa', category: 'Fruit', demand: 7, gems: 900, money: 90000 },
+      { id: 'fruit-paw', name: 'Paw', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-ice', name: 'Ice', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-flame', name: 'Flame', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-gold', name: 'Gold', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-water', name: 'Water', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-sand', name: 'Sand', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-snow', name: 'Snow', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-moai', name: 'Moai', category: 'Fruit', demand: 5, gems: 400, money: 40000 },
+      { id: 'fruit-spin', name: 'Spin', category: 'Fruit', demand: 3, gems: 200, money: 20000 },
+      { id: 'fruit-barrier', name: 'Barrier', category: 'Fruit', demand: 3, gems: 200, money: 20000 },
+      { id: 'fruit-diamond', name: 'Diamond', category: 'Fruit', demand: 3, gems: 200, money: 20000 },
+      { id: 'fruit-bomb', name: 'Bomb', category: 'Fruit', demand: 3, gems: 200, money: 20000 },
+      { id: 'fruit-invisible', name: 'Invisible', category: 'Fruit', demand: 1, gems: 50, money: 5000 },
+      { id: 'fruit-fly', name: 'Fly', category: 'Fruit', demand: 1, gems: 50, money: 5000 },
+
+      // --- Phụ Kiện (Accessories) - 12 ---
+      { id: 'acc-sus-pals', name: 'Sus Pals', category: 'Accessory', demand: 9, gems: 4000, money: 400000 },
+      { id: 'acc-noob-friend', name: 'Noob Friend', category: 'Accessory', demand: 9, gems: 4000, money: 400000 },
+      { id: 'acc-pumpkin-head', name: 'Pumpkin Head', category: 'Accessory', demand: 9, gems: 3000, money: 300000 },
+      { id: 'acc-popcat-pet', name: 'Popcat Pet', category: 'Accessory', demand: 7, gems: 2500, money: 250000 },
+      { id: 'acc-mr-beast', name: 'Mr Beast', category: 'Accessory', demand: 7, gems: 2500, money: 250000 },
+      { id: 'acc-rick-buddy', name: 'Rick Buddy', category: 'Accessory', demand: 7, gems: 2500, money: 250000 },
+      { id: 'acc-moai-face', name: 'Moai Face', category: 'Accessory', demand: 7, gems: 2500, money: 250000 },
+      { id: 'acc-obamid', name: 'Obamid', category: 'Accessory', demand: 7, gems: 2000, money: 200000 },
+      { id: 'acc-giant-banana', name: 'Giant Banana', category: 'Accessory', demand: 4, gems: 1500, money: 150000 },
+      { id: 'acc-sus-face', name: 'Sus Face', category: 'Accessory', demand: 4, gems: 1000, money: 100000 },
+      { id: 'acc-egg-dgge', name: 'Egg Dgge', category: 'Accessory', demand: 4, gems: 1000, money: 100000 },
+      { id: 'acc-floppa-hat', name: 'Floppa Hat', category: 'Accessory', demand: 4, gems: 1000, money: 100000 },
+
+      // --- Vật Phẩm (Items) - 11 ---
+      { id: 'item-meme-cube', name: 'Meme Cube', category: 'Item', demand: 9, gems: 8000, money: 800000 },
+      { id: 'item-sussy-head', name: 'Sussy Head', category: 'Item', demand: 9, gems: 7000, money: 700000 },
+      { id: 'item-noob-head', name: 'Noob Head', category: 'Item', demand: 9, gems: 6000, money: 600000 },
+      { id: 'item-nugget-man', name: 'Nugget Man', category: 'Item', demand: 9, gems: 6000, money: 600000 },
+      { id: 'item-awakening-orb', name: 'Awakening Orb', category: 'Item', demand: 7, gems: 5000, money: 500000 },
+      { id: 'item-quest-scroll', name: 'Quest Scroll', category: 'Item', demand: 7, gems: 5000, money: 500000 },
+      { id: 'item-money-bag', name: 'Money Bag', category: 'Item', demand: 5, gems: 4000, money: 400000 },
+      { id: 'item-flame-orb', name: 'Flame Orb', category: 'Item', demand: 5, gems: 3000, money: 300000 },
+      { id: 'item-cat-food', name: 'Cat Food', category: 'Item', demand: 5, gems: 3000, money: 300000 },
+      { id: 'item-ball', name: 'Ball', category: 'Item', demand: 2, gems: 1000, money: 100000 },
+      { id: 'item-cheems-cola', name: 'Cheems Cola', category: 'Item', demand: 2, gems: 1000, money: 100000 },
+
+      // --- Vũ Khí (Weapons) - 16 ---
+      { id: 'weapon-pop-cat', name: 'Pop Cat', category: 'Weapon', demand: 10, gems: 3500, money: 350000 },
+      { id: 'weapon-floppa', name: 'Floppa', category: 'Weapon', demand: 10, gems: 3000, money: 300000 },
+      { id: 'weapon-portal', name: 'Portal', category: 'Weapon', demand: 9, gems: 2500, money: 250000 },
+      { id: 'weapon-purple-katana', name: 'Purple Katana', category: 'Weapon', demand: 9, gems: 2500, money: 250000 },
+      { id: 'weapon-yellow-blade', name: 'Yellow Blade', category: 'Weapon', demand: 9, gems: 2500, money: 250000 },
+      { id: 'weapon-pumpkin', name: 'Pumpkin', category: 'Weapon', demand: 8, gems: 2000, money: 200000 },
+      { id: 'weapon-card', name: 'Card', category: 'Weapon', demand: 8, gems: 2000, money: 200000 },
+      { id: 'weapon-bonk', name: 'Bonk', category: 'Weapon', demand: 6, gems: 1000, money: 100000 },
+      { id: 'weapon-pink-hammer', name: 'Pink Hammer', category: 'Weapon', demand: 6, gems: 1000, money: 100000 },
+      { id: 'weapon-pixel-sword', name: 'Pixel Sword', category: 'Weapon', demand: 6, gems: 1000, money: 100000 },
+      { id: 'weapon-banana', name: 'Banana', category: 'Weapon', demand: 4, gems: 500, money: 50000 },
+      { id: 'weapon-flame-katana', name: 'Flame Katana', category: 'Weapon', demand: 4, gems: 200, money: 20000 },
+      { id: 'weapon-hanger', name: 'Hanger', category: 'Weapon', demand: 2, gems: 200, money: 20000 },
+      { id: 'weapon-katana', name: 'Katana', category: 'Weapon', demand: 2, gems: 200, money: 20000 },
+      { id: 'weapon-baller', name: 'Baller', category: 'Weapon', demand: 1, gems: 50, money: 5000 },
+      { id: 'weapon-combat', name: 'Combat', category: 'Weapon', demand: 1, gems: 50, money: 5000 }
+    ];
+
+    /* =======================================================================
+       2. TRẠNG THÁI ỨNG DỤNG (STATE)
+       ======================================================================= */
+    const state = {
+      activeTab: 'valuelist',
+      category: 'ALL',
+      search: '',
+      sort: 'gems-desc',
+      youOffer: [],
+      themOffer: [],
+      pickerSide: 'you',
+      exportGroup: 'ALL',
+      themeMode: 'auto' // 'auto' | 'dark' | 'light'
+    };
+
+    /* =======================================================================
+       3. TIỆN ÍCH ĐỊNH DẠNG, CLIPBOARD & TOAST
+       ======================================================================= */
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('en-US');
+    }
+
+    function formatMoney(num) {
+      return '$' + Math.round(Number(num || 0)).toLocaleString('en-US');
+    }
+
+    function getMonogram(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 3).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function showToast(message) {
+      try {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.innerHTML = `<svg class="icon-svg icon-sm" style="color: var(--win-color);"><use href="#ico-check"></use></svg><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 180ms ease';
+          setTimeout(() => el.remove(), 190);
+        }, 2300);
+      } catch (_) {
+        // Bỏ qua nếu DOM chưa sẵn sàng
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyToClipboard(text, successLabel) {
+      const done = () => showToast(`Đã copy: ${successLabel}`);
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          fallbackExecCopy(text, done);
+        });
+      } else {
+        fallbackExecCopy(text, done);
+      }
+    }
+
+    function fallbackExecCopy(text, onSuccess) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onSuccess();
+      } catch (err) {
+        showToast('Không thể copy trên trình duyệt này');
+      }
+    }
+
+    /* =======================================================================
+       4. CHUYỂN TAB & THEME
+       ======================================================================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isMatch = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
+      });
+
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+      });
+
+      if (tabName === 'converter') {
+        renderExportText();
+      }
+    }
+
+    function cycleTheme() {
+      const root = document.documentElement;
+      const labelEl = document.getElementById('themeLabel');
+      if (state.themeMode === 'auto') {
+        state.themeMode = 'dark';
+        root.classList.remove('auto-theme', 'light-theme');
+        root.classList.add('dark-theme');
+        labelEl.textContent = 'Tối';
+      } else if (state.themeMode === 'dark') {
+        state.themeMode = 'light';
+        root.classList.remove('auto-theme', 'dark-theme');
+        root.classList.add('light-theme');
+        labelEl.textContent = 'Sáng';
+      } else {
+        state.themeMode = 'auto';
+        root.classList.remove('dark-theme', 'light-theme');
+        root.classList.add('auto-theme');
+        labelEl.textContent = 'Tự động';
+      }
+    }
+
+    /* =======================================================================
+       5. BẢNG GIÁ: LỌC, TÌM KIẾM, SẮP XẾP & RENDER
+       ======================================================================= */
+    function getFilteredSortedItems() {
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = CATALOG_ITEMS.filter((item) => {
+        const matchCat = state.category === 'ALL' || item.category === state.category;
+        const catLabel = (CATEGORY_META[item.category]?.label || '').toLowerCase();
+        const matchQuery = !q || item.name.toLowerCase().includes(q) || catLabel.includes(q);
+        return matchCat && matchQuery;
+      });
+
+      return filtered.sort((a, b) => {
+        switch (state.sort) {
+          case 'gems-asc':
+            return a.gems - b.gems || a.name.localeCompare(b.name);
+          case 'demand-desc':
+            return b.demand - a.demand || b.gems - a.gems;
+          case 'name-asc':
+            return a.name.localeCompare(b.name);
+          case 'gems-desc':
+          default:
+            return b.gems - a.gems || b.demand - a.demand;
+        }
+      });
+    }
+
+    function renderValueList() {
+      const grid = document.getElementById('itemsGrid');
+      const emptyState = document.getElementById('emptyState');
+      const counterText = document.getElementById('resultCounterText');
+      const items = getFilteredSortedItems();
+
+      counterText.textContent = `Đang hiển thị ${items.length} / ${CATALOG_ITEMS.length} kết quả`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      grid.innerHTML = items
+        .map((item) => {
+          const meta = CATEGORY_META[item.category];
+          const demandPct = Math.max(8, Math.min(100, (item.demand / 10) * 100));
+          return `
+            <article class="item-card" data-id="${escapeHtml(item.id)}">
+              <div>
+                <div class="item-card-top">
+                  <div class="item-title-wrap">
+                    <div class="item-monogram" style="color: ${meta.textColor}; background: ${meta.bgColor}; border-color: ${meta.textColor};">
+                      ${escapeHtml(getMonogram(item.name))}
+                    </div>
+                    <h3 class="item-name">${escapeHtml(item.name)}</h3>
+                  </div>
+                  <span class="cat-badge badge-${escapeHtml(item.category)}">${escapeHtml(meta.label)}</span>
+                </div>
+
+                <div class="item-values" style="margin-top: 12px;">
+                  <div class="value-row">
+                    <span class="value-row-label">Giá trị Gems</span>
+                    <span class="val-gems">${formatNum(item.gems)} Gems</span>
+                  </div>
+                  <div class="value-row">
+                    <span class="value-row-label">Giá trị Tiền ($)</span>
+                    <span class="val-money">${formatMoney(item.money)}</span>
+                  </div>
+                </div>
+
+                <div class="demand-box" style="margin-top: 12px;">
+                  <div class="demand-header">
+                    <span>Demand</span>
+                    <strong>${item.demand} / 10</strong>
+                  </div>
+                  <div class="demand-track">
+                    <div class="demand-fill" style="width: ${demandPct}%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="item-actions">
+                <button type="button" class="btn-secondary js-copy-item" data-id="${escapeHtml(item.id)}">
+                  <svg class="icon-svg icon-sm"><use href="#ico-copy"></use></svg>
+                  <span>Copy</span>
+                </button>
+                <button type="button" class="btn-add-trade js-add-trade" data-id="${escapeHtml(item.id)}">
+                  <svg class="icon-svg icon-sm"><use href="#ico-plus"></use></svg>
+                  <span>Thêm vào Trade</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function handleCopySingleItem(itemId) {
+      const item = CATALOG_ITEMS.find((x) => x.id === itemId);
+      if (!item) return;
+      const catLabel = CATEGORY_META[item.category]?.label || item.category;
+      const line = `${item.name} [${catLabel}] | Demand: ${item.demand}/10 | ${formatNum(item.gems)} Gems | ${formatMoney(item.money)}`;
+      copyToClipboard(line, item.name);
+    }
+
+    /* =======================================================================
+       6. MÁY TÍNH TRADE & MODAL CHỌN NHANH
+       ======================================================================= */
+    function addItemToTrade(itemId, targetSide) {
+      const item = CATALOG_ITEMS.find((x) => x.id === itemId);
+      if (!item) return;
+
+      if (targetSide === 'you') {
+        if (state.youOffer.length < MAX_TRADE_SLOTS) {
+          state.youOffer.push(item);
+          showToast(`Đã thêm ${item.name} vào "Bạn Đưa"`);
+        } else if (state.themOffer.length < MAX_TRADE_SLOTS) {
+          state.themOffer.push(item);
+          showToast(`"Bạn Đưa" đã đủ 6 ô, đã thêm ${item.name} vào "Bạn Nhận"`);
+        } else {
+          showToast('Cả 2 bên đều đã đủ 6 ô!');
+          return;
+        }
+      } else {
+        if (state.themOffer.length >= MAX_TRADE_SLOTS) {
+          showToast('"Bạn Nhận" đã đủ 6 ô!');
+          return;
+        }
+        state.themOffer.push(item);
+        showToast(`Đã thêm ${item.name} vào "Bạn Nhận"`);
+      }
+
+      renderTradeBoard();
+    }
+
+    function openPickerModal(side) {
+      state.pickerSide = side;
+      const titleEl = document.getElementById('pickerModalTitle');
+      titleEl.textContent = side === 'you'
+        ? 'Chọn vật phẩm cho "Bạn Đưa (Your Offer)"'
+        : 'Chọn vật phẩm cho "Bạn Nhận (Their Offer)"';
+
+      const searchEl = document.getElementById('modalSearchInput');
+      const catEl = document.getElementById('modalCatSelect');
+      searchEl.value = '';
+      catEl.value = 'ALL';
+
+      renderModalPickerList();
+      document.getElementById('pickerModal').classList.add('open');
+      setTimeout(() => searchEl.focus(), 40);
+    }
+
+    function closePickerModal() {
+      document.getElementById('pickerModal').classList.remove('open');
+    }
+
+    function renderModalPickerList() {
+      const q = (document.getElementById('modalSearchInput').value || '').trim().toLowerCase();
+      const cat = document.getElementById('modalCatSelect').value;
+      const listEl = document.getElementById('modalItemsList');
+
+      const matches = CATALOG_ITEMS.filter((item) => {
+        const matchCat = cat === 'ALL' || item.category === cat;
+        const matchQ = !q || item.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (matches.length === 0) {
+        listEl.innerHTML = `<p style="grid-column: 1 / -1; text-align:center; color: var(--text-secondary); padding: 20px;">Không có mục phù hợp.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = matches
+        .map((item) => {
+          const catLabel = CATEGORY_META[item.category]?.label || item.category;
+          return `
+            <button type="button" class="pick-item-btn" data-pick-id="${escapeHtml(item.id)}">
+              <div class="pick-item-top">
+                <span class="pick-item-name">${escapeHtml(item.name)}</span>
+                <span class="cat-badge badge-${escapeHtml(item.category)}" style="font-size: 0.65rem; padding: 2px 6px;">${escapeHtml(catLabel)}</span>
+              </div>
+              <span class="pick-item-sub">${formatNum(item.gems)} Gems • D:${item.demand}</span>
+              <span class="pick-item-money">${formatMoney(item.money)}</span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function renderSideSlots(side, items) {
+      const gridEl = document.getElementById(side === 'you' ? 'youSlotsGrid' : 'themSlotsGrid');
+      const countEl = document.getElementById(side === 'you' ? 'youSlotCount' : 'themSlotCount');
+      countEl.textContent = `${items.length} / ${MAX_TRADE_SLOTS}`;
+
+      let html = '';
+      for (let i = 0; i < MAX_TRADE_SLOTS; i++) {
+        if (items[i]) {
+          const item = items[i];
+          html += `
+            <div class="trade-slot-filled">
+              <button type="button" class="remove-slot-btn js-remove-slot" data-side="${side}" data-index="${i}" title="Xóa ô này">✕</button>
+              <span class="cat-badge badge-${escapeHtml(item.category)}" style="font-size: 0.65rem; padding: 1px 6px;">${escapeHtml(CATEGORY_META[item.category].label)}</span>
+              <div class="slot-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
+              <div class="slot-item-gems">${formatNum(item.gems)} Gems</div>
+              <div class="slot-item-money">${formatMoney(item.money)}</div>
+            </div>
+          `;
+        } else {
+          html += `
+            <button type="button" class="trade-slot-empty js-open-slot" data-side="${side}">
+              <svg class="icon-svg"><use href="#ico-plus"></use></svg>
+              <span>Chọn món</span>
+            </button>
+          `;
+        }
+      }
+      gridEl.innerHTML = html;
+    }
+
+    function renderTradeBoard() {
+      renderSideSlots('you', state.youOffer);
+      renderSideSlots('them', state.themOffer);
+
+      const youGems = state.youOffer.reduce((sum, i) => sum + i.gems, 0);
+      const youMoney = state.youOffer.reduce((sum, i) => sum + i.money, 0);
+      const youAvgD = state.youOffer.length
+        ? (state.youOffer.reduce((sum, i) => sum + i.demand, 0) / state.youOffer.length).toFixed(1)
+        : '0.0';
+
+      const themGems = state.themOffer.reduce((sum, i) => sum + i.gems, 0);
+      const themMoney = state.themOffer.reduce((sum, i) => sum + i.money, 0);
+      const themAvgD = state.themOffer.length
+        ? (state.themOffer.reduce((sum, i) => sum + i.demand, 0) / state.themOffer.length).toFixed(1)
+        : '0.0';
+
+      document.getElementById('youTotalGems').textContent = `${formatNum(youGems)} Gems`;
+      document.getElementById('youTotalMoney').textContent = formatMoney(youMoney);
+      document.getElementById('youAvgDemand').textContent = `${youAvgD} / 10`;
+
+      document.getElementById('themTotalGems').textContent = `${formatNum(themGems)} Gems`;
+      document.getElementById('themTotalMoney').textContent = formatMoney(themMoney);
+      document.getElementById('themAvgDemand').textContent = `${themAvgD} / 10`;
+
+      const verdictCard = document.getElementById('verdictCard');
+      const verdictTitle = document.getElementById('verdictTitle');
+      const verdictDesc = document.getElementById('verdictDesc');
+      const diffChip = document.getElementById('diffChip');
+      const meterYou = document.getElementById('meterYou');
+      const meterThem = document.getElementById('meterThem');
+      const pctYouLabel = document.getElementById('pctYouLabel');
+      const pctThemLabel = document.getElementById('pctThemLabel');
+
+      const totalBoth = youGems + themGems;
+      if (totalBoth === 0) {
+        verdictCard.className = 'verdict-card';
+        verdictTitle.textContent = 'CHƯA CÓ VẬT PHẨM';
+        verdictDesc.textContent = 'Thêm vật phẩm vào 2 bên để so sánh tổng Gems, Tiền ($) và Demand.';
+        diffChip.textContent = 'Chênh lệch: 0 Gems ($0)';
+        meterYou.style.width = '50%';
+        meterThem.style.width = '50%';
+        pctYouLabel.textContent = 'Bạn Đưa: 50%';
+        pctThemLabel.textContent = 'Bạn Nhận: 50%';
+        return;
+      }
+
+      const youPct = Math.round((youGems / totalBoth) * 100);
+      const themPct = 100 - youPct;
+      meterYou.style.width = `${youPct}%`;
+      meterThem.style.width = `${themPct}%`;
+      pctYouLabel.textContent = `Bạn Đưa: ${youPct}%`;
+      pctThemLabel.textContent = `Bạn Nhận: ${themPct}%`;
+
+      const diffGems = themGems - youGems;
+      const absGems = Math.abs(diffGems);
+      const absMoney = Math.abs(themMoney - youMoney);
+      diffChip.textContent = `Chênh lệch: ${diffGems >= 0 ? '+' : '-'}${formatNum(absGems)} Gems (${formatMoney(absMoney)})`;
+
+      const ratio = youGems === 0 ? 2 : themGems / youGems;
+      if (ratio >= 1.3 || diffGems >= 1200) {
+        verdictCard.className = 'verdict-card verdict-win';
+        verdictTitle.textContent = 'BIG WIN (W)';
+        verdictDesc.textContent = `Bạn lời lớn +${formatNum(absGems)} Gems (${formatMoney(absMoney)}). Kèo rất có lợi!`;
+      } else if (ratio >= 1.06 || diffGems >= 150) {
+        verdictCard.className = 'verdict-card verdict-win';
+        verdictTitle.textContent = 'WIN (W)';
+        verdictDesc.textContent = `Bên Bạn Nhận có giá trị cao hơn +${formatNum(absGems)} Gems (${formatMoney(absMoney)}).`;
+      } else if (ratio >= 0.94 && absGems < 150) {
+        verdictCard.className = 'verdict-card verdict-fair';
+        verdictTitle.textContent = 'FAIR (F)';
+        verdictDesc.textContent = 'Giá trị 2 bên tương đương nhau. Có thể cân nhắc thêm theo Demand.';
+      } else {
+        verdictCard.className = 'verdict-card verdict-lose';
+        verdictTitle.textContent = 'LOSE (L)';
+        verdictDesc.textContent = `Bạn đang lỗ -${formatNum(absGems)} Gems (${formatMoney(absMoney)}). Nên yêu cầu thêm vật phẩm.`;
+      }
+    }
+
+    function copyTradeReport() {
+      const youNames = state.youOffer.map((i) => i.name).join(', ') || 'Trống';
+      const themNames = state.themOffer.map((i) => i.name).join(', ') || 'Trống';
+      const youGems = state.youOffer.reduce((s, i) => s + i.gems, 0);
+      const youMoney = state.youOffer.reduce((s, i) => s + i.money, 0);
+      const themGems = state.themOffer.reduce((s, i) => s + i.gems, 0);
+      const themMoney = state.themOffer.reduce((s, i) => s + i.money, 0);
+      const verdict = document.getElementById('verdictTitle').textContent;
+
+      const text = [
+        'MEME SEA TRADE CHECK (1 Gem = $100)',
+        `- Bạn Đưa: ${youNames} | ${formatNum(youGems)} Gems | ${formatMoney(youMoney)}`,
+        `- Bạn Nhận: ${themNames} | ${formatNum(themGems)} Gems | ${formatMoney(themMoney)}`,
+        `- Đánh giá: ${verdict}`
+      ].join('\n');
+
+      copyToClipboard(text, 'Kết quả Trade');
+    }
+
+    /* =======================================================================
+       7. QUY ĐỔI GEMS <-> TIỀN ($) & XUẤT TEXT
+       ======================================================================= */
+    function syncFromGems() {
+      const gemsEl = document.getElementById('convGemsInput');
+      const moneyEl = document.getElementById('convMoneyInput');
+      const val = parseFloat(gemsEl.value);
+      if (isNaN(val) || val < 0) {
+        moneyEl.value = '0';
+        return;
+      }
+      moneyEl.value = String(Math.round(val * RATE_GEM_TO_MONEY));
+    }
+
+    function syncFromMoney() {
+      const gemsEl = document.getElementById('convGemsInput');
+      const moneyEl = document.getElementById('convMoneyInput');
+      const val = parseFloat(moneyEl.value);
+      if (isNaN(val) || val < 0) {
+        gemsEl.value = '0';
+        return;
+      }
+      gemsEl.value = String(+(val / RATE_GEM_TO_MONEY).toFixed(2));
+    }
+
+    function buildCategoryText(catKey, heading) {
+      const list = CATALOG_ITEMS.filter((item) => item.category === catKey);
+      const lines = list.map(
+        (item) => `- ${item.name}: Demand ${item.demand} | ${formatNum(item.gems)} Gems | ${formatMoney(item.money)}`
+      );
+      return `${heading}\nQuy đổi: 1 Gem = $100\n${lines.join('\n')}`;
+    }
+
+    function renderExportText() {
+      const textarea = document.getElementById('exportTextarea');
+      if (!textarea) return;
+
+      if (state.exportGroup === 'ALL') {
+        textarea.value = [
+          buildCategoryText('Fruit', '=== BẢNG GIÁ TRÁI MEME SEA ==='),
+          buildCategoryText('Accessory', '=== BẢNG GIÁ PHỤ KIỆN MEME SEA ==='),
+          buildCategoryText('Item', '=== BẢNG GIÁ VẬT PHẨM MEME SEA ==='),
+          buildCategoryText('Weapon', '=== BẢNG GIÁ VŨ KHÍ MEME SEA ===')
+        ].join('\n\n');
+      } else {
+        const headingMap = {
+          Fruit: '=== BẢNG GIÁ TRÁI MEME SEA ===',
+          Accessory: '=== BẢNG GIÁ PHỤ KIỆN MEME SEA ===',
+          Item: '=== BẢNG GIÁ VẬT PHẨM MEME SEA ===',
+          Weapon: '=== BẢNG GIÁ VŨ KHÍ MEME SEA ==='
+        };
+        textarea.value = buildCategoryText(state.exportGroup, headingMap[state.exportGroup]);
+      }
+    }
+
+    /* =======================================================================
+       8. ĐĂNG KÝ SỰ KIỆN & KHỞI TẠO
+       ======================================================================= */
+    function bindEvents() {
+      // Chuyển tab
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Chuyển theme
+      document.getElementById('themeToggleBtn').addEventListener('click', cycleTheme);
+
+      // Tìm kiếm & nút xóa nhanh từ khóa
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', () => {
+        state.search = searchInput.value;
+        clearSearchBtn.classList.toggle('visible', state.search.length > 0);
+        renderValueList();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        state.search = '';
+        clearSearchBtn.classList.remove('visible');
+        renderValueList();
+        searchInput.focus();
+      });
+
+      // Sắp xếp
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderValueList();
+      });
+
+      // Lọc danh mục
+      document.getElementById('categoryFilterBar').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        state.category = pill.dataset.cat;
+        document.querySelectorAll('.filter-pill').forEach((p) => {
+          p.classList.toggle('active', p === pill);
+        });
+        renderValueList();
+      });
+
+      // Đặt lại bộ lọc khi rỗng
+      document.getElementById('resetFilterBtn').addEventListener('click', () => {
+        state.category = 'ALL';
+        state.search = '';
+        state.sort = 'gems-desc';
+        searchInput.value = '';
+        clearSearchBtn.classList.remove('visible');
+        document.getElementById('sortSelect').value = 'gems-desc';
+        document.querySelectorAll('.filter-pill').forEach((p) => {
+          p.classList.toggle('active', p.dataset.cat === 'ALL');
+        });
+        renderValueList();
+      });
+
+      // Event delegation trên lưới vật phẩm (Copy & + Thêm vào Trade)
+      document.getElementById('itemsGrid').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('.js-copy-item');
+        if (copyBtn) {
+          handleCopySingleItem(copyBtn.dataset.id);
+          return;
+        }
+        const addBtn = e.target.closest('.js-add-trade');
+        if (addBtn) {
+          addItemToTrade(addBtn.dataset.id, 'you');
+          switchTab('calculator');
+        }
+      });
+
+      // Event delegation trên 2 bên Trade (Mở modal ô trống & Xóa ô đã chọn)
+      document.getElementById('panel-calculator').addEventListener('click', (e) => {
+        const openSlotBtn = e.target.closest('.js-open-slot');
+        if (openSlotBtn) {
+          openPickerModal(openSlotBtn.dataset.side);
+          return;
+        }
+        const removeBtn = e.target.closest('.js-remove-slot');
+        if (removeBtn) {
+          const side = removeBtn.dataset.side;
+          const idx = Number(removeBtn.dataset.index);
+          if (side === 'you') state.youOffer.splice(idx, 1);
+          else state.themOffer.splice(idx, 1);
+          renderTradeBoard();
+        }
+      });
+
+      // Xóa toàn bộ trade & copy kết quả trade
+      document.getElementById('clearAllTradeBtn').addEventListener('click', () => {
+        state.youOffer = [];
+        state.themOffer = [];
+        renderTradeBoard();
+        showToast('Đã xóa toàn bộ bàn Trade');
+      });
+
+      document.getElementById('copyTradeBtn').addEventListener('click', copyTradeReport);
+
+      // Modal picker events
+      document.getElementById('closeModalBtn').addEventListener('click', closePickerModal);
+      document.getElementById('pickerModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closePickerModal();
+      });
+      document.getElementById('modalSearchInput').addEventListener('input', renderModalPickerList);
+      document.getElementById('modalCatSelect').addEventListener('change', renderModalPickerList);
+      document.getElementById('modalItemsList').addEventListener('click', (e) => {
+        const pickBtn = e.target.closest('.pick-item-btn');
+        if (!pickBtn) return;
+        addItemToTrade(pickBtn.dataset.pickId, state.pickerSide);
+        closePickerModal();
+      });
+
+      // Phím Escape đóng modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('pickerModal').classList.contains('open')) {
+          closePickerModal();
+        }
+      });
+
+      // Quy đổi Gems <-> Tiền ($)
+      document.getElementById('convGemsInput').addEventListener('input', syncFromGems);
+      document.getElementById('convMoneyInput').addEventListener('input', syncFromMoney);
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('convGemsInput').value = btn.dataset.gems;
+          syncFromGems();
+        });
+      });
+      document.getElementById('copyConvertedBtn').addEventListener('click', () => {
+        const g = parseFloat(document.getElementById('convGemsInput').value) || 0;
+        const m = parseFloat(document.getElementById('convMoneyInput').value) || 0;
+        copyToClipboard(`${formatNum(g)} Gems = ${formatMoney(m)} (1 Gem = $100)`, 'Quy đổi');
+      });
+
+      // Xuất text theo danh mục
+      document.getElementById('exportCategoryTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.export-tab-btn');
+        if (!btn) return;
+        state.exportGroup = btn.dataset.export;
+        document.querySelectorAll('.export-tab-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderExportText();
+      });
+
+      document.getElementById('copyExportBtn').addEventListener('click', () => {
+        const text = document.getElementById('exportTextarea').value;
+        const labelMap = {
+          ALL: 'Toàn bộ 4 nhóm',
+          Fruit: 'Bảng giá Trái',
+          Accessory: 'Bảng giá Phụ Kiện',
+          Item: 'Bảng giá Vật Phẩm',
+          Weapon: 'Bảng giá Vũ Khí'
+        };
+        copyToClipboard(text, labelMap[state.exportGroup] || 'Bảng giá');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        document.getElementById('totalCatalogCount').textContent = `${CATALOG_ITEMS.length} mục (4 danh mục)`;
+        bindEvents();
+        renderValueList();
+        renderTradeBoard();
+        renderExportText();
+        syncFromGems();
+      } catch (err) {
+        showToast('Có lỗi khởi tạo giao diện');
+      }
+    });
+  </script>
+</body>
+</html>
